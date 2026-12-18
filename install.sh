@@ -115,4 +115,4 @@ with open(sys.argv[2], "w", encoding="utf-8") as f:
 fi
 
 echo ""
-echo "완료! 새 Claude Code 세션에서 /agents 로 서브에이전트를, /model 로 opusplan 적용을 확인하세요."
+echo "완료! 새 Claude Code 세션에서 /model 로 opusplan 적용을, \"사용할 수 있는 서브에이전트 알려줘\"로 서브에이전트를 확인하세요."

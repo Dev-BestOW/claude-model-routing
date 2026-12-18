@@ -20,7 +20,8 @@ bash install.sh
 
 `~/.claude/`에 설치되므로 **모든 프로젝트에 적용**됩니다. 설치 후 Claude Code를 새로 열고 확인하세요.
 
-- `/agents`: `code-reviewer`, `web-researcher`, `Explore`가 보이는지
+- `ls ~/.claude/agents/`: `code-reviewer.md`, `web-researcher.md`, `Explore.md`가 있는지
+- Claude에게 `사용할 수 있는 서브에이전트 알려줘`: 세 에이전트가 목록에 있는지 (`/agents` 마법사는 Claude Code v2.1.198부터 제공되지 않습니다)
 - `/model`: `opusplan`이 선택되어 있는지
 
 ## 설치되는 것
@@ -77,7 +78,7 @@ cp ~/.claude/settings.json.bak-YYYYMMDD-HHMMSS ~/.claude/settings.json
 - **메인 모델 우선순위**: 세션 안의 `/model` > 실행 시 `claude --model` > 환경 변수 `ANTHROPIC_MODEL` > 설정 파일의 `model` 순입니다. 프로젝트의 `.claude/settings.json`에 `model`이 따로 지정돼 있으면 그 값이 적용됩니다.
 - `opusplan`에서 Opus는 **plan mode에서만** 사용됩니다. 일반 대화와 구현은 Sonnet입니다.
 - **서브에이전트 모델 우선순위**: Claude가 호출할 때 직접 지정한 모델 > 에이전트 파일의 `model:` > 환경 변수 `CLAUDE_CODE_SUBAGENT_MODEL` 순입니다. 단, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`이 켜져 있으면 에이전트 파일의 `model:`이 **무시**되니, 서브에이전트가 Haiku로 돌지 않으면 이 변수를 확인하세요.
-- **왜 `Explore`를 덮어쓰나요?** 구독 계정에서 내장 `Explore`는 Opus로 동작합니다. 같은 이름의 사용자 에이전트를 두면 내장 에이전트 대신 쓰이므로, `model: haiku`로 탐색 비용을 줄일 수 있습니다.
+- **왜 `Explore`를 덮어쓰나요?** 내장 `Explore`는 메인 대화의 모델을 그대로 따라갑니다(메인이 Fable이면 접속 방식에 따라 Opus 또는 Fable). `opusplan`에서는 탐색도 Sonnet이나 Opus로 돌게 됩니다. 같은 이름의 사용자 에이전트를 두면 내장 에이전트 대신 쓰이므로, `model: haiku`로 탐색 비용을 줄일 수 있습니다.
 - `Explore`는 내장 에이전트와 같이 `Edit`, `Write`, `NotebookEdit`만 막고(`disallowedTools`) 나머지 도구(Bash, MCP 등)는 그대로 씁니다. Bash로 파일을 바꾸지 않는 것은 지침으로 유지합니다.
 
 ## 지원 환경
