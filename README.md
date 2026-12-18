@@ -13,7 +13,7 @@ Claude Code에서 **작업 종류에 따라 모델을 자동으로 바꿔 쓰는
 ## 설치
 
 ```bash
-git clone https://github.com/<your-id>/claude-model-routing.git
+git clone https://github.com/Dev-BestOW/claude-model-routing.git
 cd claude-model-routing
 bash install.sh
 ```
@@ -45,7 +45,7 @@ bash install.sh
 
 - **백업**: 기존 파일과 내용이 다를 때만 `*.bak-YYYYMMDD-HHMMSS`로 백업합니다.
 - **재실행 안전**: 같은 내용이면 "이미 최신"으로 건너뛰므로 여러 번 실행해도 원본 백업이 덮어써지지 않습니다.
-- **settings.json 보호**: 기존 설정은 유지하고 `model`만 바꿉니다. JSON이 깨져 있으면 파일을 건드리지 않고 안내만 합니다.
+- **settings.json 보호**: 기존 설정은 유지하고 `model`만 바꿉니다. 원래 다른 `model` 값이 있었다면 무엇에서 바뀌었는지 출력합니다. JSON이 깨져 있으면 파일을 건드리지 않고 안내만 합니다.
 - **심볼릭 링크 유지**: dotfiles로 관리하는 `settings.json`도 링크가 그대로 유지됩니다.
 
 ## 되돌리기
@@ -54,24 +54,31 @@ bash install.sh
 # 서브에이전트 제거
 rm ~/.claude/agents/{code-reviewer,web-researcher,Explore}.md
 
+# 설치 전에 같은 이름의 에이전트를 쓰고 있었다면 백업에서 복원
+ls ~/.claude/agents/*.bak-*
+cp ~/.claude/agents/code-reviewer.md.bak-YYYYMMDD-HHMMSS ~/.claude/agents/code-reviewer.md
+
 # settings.json 복원 (백업 파일명은 실제 생성된 것으로)
 cp ~/.claude/settings.json.bak-YYYYMMDD-HHMMSS ~/.claude/settings.json
 ```
+
+백업 파일은 이름이 `.md`로 끝나지 않아 에이전트로 불러오지 않으니, 복원한 뒤 지워도 되고 남겨 둬도 됩니다.
 
 `model`만 되돌리고 싶다면 `settings.json`에서 `"model": "opusplan"` 줄을 지우거나 Claude Code에서 `/model`로 다시 고르면 됩니다.
 
 ## 커스터마이즈
 
 - **탐색 품질이 아쉬울 때**: `agents/Explore.md`의 `model: haiku`를 `model: sonnet`으로 바꾸세요. 여러 단계를 거치는 흐름 추적이나 원인 분석에 더 강합니다. 내장 동작으로 돌아가려면 `~/.claude/agents/Explore.md`를 지우면 됩니다.
-- **리뷰 기준 변경**: `agents/code-reviewer.md` 본문의 체크리스트를 팀 컨벤션에 맞게 수정하세요.
+- **리뷰 기준 변경**: `agents/code-reviewer.md` 본문의 체크리스트를 팀 컨벤션에 맞게 수정하세요. 기본 체크리스트는 범용이고, 프론트엔드 변경일 때만 React 렌더링·접근성 항목을 추가로 봅니다.
 - 수정 후 `bash install.sh`를 다시 실행하면 반영됩니다.
 
 ## 참고
 
-- 프로젝트의 `.claude/settings.json`에 `model`이 따로 지정돼 있으면 그 값이 우선합니다.
+- **메인 모델 우선순위**: 세션 안의 `/model` > 실행 시 `claude --model` > 환경 변수 `ANTHROPIC_MODEL` > 설정 파일의 `model` 순입니다. 프로젝트의 `.claude/settings.json`에 `model`이 따로 지정돼 있으면 그 값이 적용됩니다.
 - `opusplan`에서 Opus는 **plan mode에서만** 사용됩니다. 일반 대화와 구현은 Sonnet입니다.
-- Claude가 서브에이전트를 호출하면서 모델을 직접 지정하면 그 값이 파일 설정보다 우선합니다.
-- `Explore`의 읽기 전용 동작은 지침으로 유지됩니다(`ls`, `git log` 등을 위해 Bash 허용).
+- **서브에이전트 모델 우선순위**: Claude가 호출할 때 직접 지정한 모델 > 에이전트 파일의 `model:` > 환경 변수 `CLAUDE_CODE_SUBAGENT_MODEL` 순입니다. 단, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`이 켜져 있으면 에이전트 파일의 `model:`이 **무시**되니, 서브에이전트가 Haiku로 돌지 않으면 이 변수를 확인하세요.
+- **왜 `Explore`를 덮어쓰나요?** 구독 계정에서 내장 `Explore`는 Opus로 동작합니다. 같은 이름의 사용자 에이전트를 두면 내장 에이전트 대신 쓰이므로, `model: haiku`로 탐색 비용을 줄일 수 있습니다.
+- `Explore`는 내장 에이전트와 같이 `Edit`, `Write`, `NotebookEdit`만 막고(`disallowedTools`) 나머지 도구(Bash, MCP 등)는 그대로 씁니다. Bash로 파일을 바꾸지 않는 것은 지침으로 유지합니다.
 
 ## 지원 환경
 
