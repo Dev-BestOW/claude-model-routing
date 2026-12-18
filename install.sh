@@ -70,6 +70,9 @@ else
       if (s === null || typeof s !== "object" || Array.isArray(s)) {
         console.error("  ✗ settings.json 최상위가 객체({})가 아니에요."); process.exit(2);
       }
+      if (s.model !== undefined && s.model !== "opusplan") {
+        console.log("  기존 model: " + JSON.stringify(s.model) + " → \"opusplan\" (백업에서 되돌릴 수 있어요)");
+      }
       s.model = "opusplan";
       fs.writeFileSync(process.argv[2], JSON.stringify(s, null, 2) + "\n");
     ' "$SETTINGS" "$NEW"; then MERGE_OK=1; fi
@@ -78,14 +81,17 @@ else
     if python3 -c '
 import json, sys
 try:
-    with open(sys.argv[1]) as f:
+    with open(sys.argv[1], encoding="utf-8") as f:
         s = json.load(f)
 except Exception as e:
     sys.stderr.write("  ✗ settings.json이 올바른 JSON이 아니에요: %s\n" % e); sys.exit(2)
 if not isinstance(s, dict):
     sys.stderr.write("  ✗ settings.json 최상위가 객체({})가 아니에요.\n"); sys.exit(2)
+if "model" in s and s["model"] != "opusplan":
+    msg = "  기존 model: %s → \"opusplan\" (백업에서 되돌릴 수 있어요)\n" % json.dumps(s["model"], ensure_ascii=False)
+    sys.stdout.buffer.write(msg.encode("utf-8")); sys.stdout.flush()
 s["model"] = "opusplan"
-with open(sys.argv[2], "w") as f:
+with open(sys.argv[2], "w", encoding="utf-8") as f:
     json.dump(s, f, indent=2, ensure_ascii=False); f.write("\n")
 ' "$SETTINGS" "$NEW"; then MERGE_OK=1; fi
   else
